@@ -348,9 +348,14 @@
   }
 
   /* ---------- network ---------- */
+  function scoreboardTtl(){
+    // poll every minute only when a match is live or about to start; otherwise stay light
+    var near = state.next && Math.abs(state.next.date - Date.now()) < 30*60*1000;
+    return (state.live || near) ? 60*1000 : 5*60*1000;
+  }
   function scoreboard(league, dates, force){
     var url = API + league.code + '/scoreboard?dates=' + dates;
-    return fetchJSON(url, 'sb:' + league.code + ':' + dates, 60*1000, force)
+    return fetchJSON(url, 'sb:' + league.code + ':' + dates, scoreboardTtl(), force)
       .then(function(r){ return {league:league.ar, data:r.data, stale:r.stale}; })
       .catch(function(){ return null; });
   }
